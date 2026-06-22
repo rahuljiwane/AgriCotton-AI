@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriCotton AI - Krishi Emergency & Flood Assistant</title>
+  <meta name="description" content="AgriCotton AI assists Indian cotton farmers during droughts, floods, pink bollworm attacks, and reseeding challenges with KVK centers, certified seed verifications, and pesticide advisory.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">AC</div>
+        <span class="logo-text">AgriCotton AI</span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-item active" id="nav-dashboard">
+            <a href="#dashboard">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              Dashboard
+            </a>
+          </li>
+          <li class="nav-item" id="nav-advisor">
+            <a href="#advisor">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Smart Advisor
+            </a>
+          </li>
+          <li class="nav-item" id="nav-shelters">
+            <a href="#shelters">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Emergency Shelters
+            </a>
+          </li>
+          <li class="nav-item" id="nav-verifier">
+            <a href="#verifier">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Seed Verifier
+            </a>
+          </li>
+          <li class="nav-item" id="nav-calculator">
+            <a href="#calculator">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="16"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="12" x2="16" y2="18"/><line x1="8" y1="12" x2="12" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+              Supply Calculator
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="system-status" style="margin-bottom: 0.75rem;">
+          <div class="status-dot" id="system-status-dot"></div>
+          <span id="connection-status-text">Satellite: Active</span>
+        </div>
+        <div class="sync-actions" style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <button class="btn btn-secondary" style="font-size: 0.72rem; padding: 0.35rem 0.5rem; width: 100%; text-align: center; border-color: rgba(255,255,255,0.1);" onclick="toggleSatelliteConnection()" id="btn-toggle-connection">Simulate Outage</button>
+          <button class="btn btn-primary" style="font-size: 0.72rem; padding: 0.35rem 0.5rem; width: 100%; text-align: center;" onclick="syncOfflineDatabase()" id="btn-sync-database">Force Db Sync</button>
+          <div id="sync-log-msg" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; margin-top: 0.2rem;">Last Sync: Just Now</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Action Bar -->
+      <header class="top-header">
+        <div class="header-title-section">
+          <h1>Krishi Emergency & Flood Assistant</h1>
+          <p>Real-time agricultural safety operations for cotton farmers in India.</p>
+        </div>
+        <div class="emergency-badge" id="alert-badge">
+          <div class="pulse-dot"></div>
+          <span id="badge-text">Active Alerts: Flood Watch</span>
+        </div>
+      </header>
+
+      <!-- App Premium Banner -->
+      <div class="app-banner-container">
+        <img src="agricotton_banner.png" alt="AgriCotton AI Logo Banner" class="app-banner-img">
+      </div>
+
+      <!-- Warning Ticker Banner -->
+      <div class="warning-ticker-container">
+        <span class="ticker-label">Emergency Alert</span>
+        <div class="ticker-content" id="alert-ticker">
+          <span class="ticker-item">Heavy monsoon rain upstream: Flood alert issued for Warangal Delta districts.</span>
+          <span class="ticker-item">Pink Bollworm outbreak warning issued for Saurashtra, Gujarat. Check your seed authenticity.</span>
+          <span class="ticker-item">Vidarbha moisture advisory: Rain deficit. Drip irrigation scheduling advised.</span>
+        </div>
+      </div>
+
+      <!-- Dashboard Statistics Grid -->
+      <section id="dashboard" class="dashboard-grid">
+        <div class="glass-card danger" id="card-flood">
+          <div class="card-header">
+            <span class="card-title">Flood Stage</span>
+            <div class="card-icon-container">💧</div>
+          </div>
+          <div class="card-value" id="val-flood">4.2 m</div>
+          <div class="card-meta danger-text">⚠️ 0.8m above flood warning level</div>
+        </div>
+
+        <div class="glass-card warning" id="card-drought">
+          <div class="card-header">
+            <span class="card-title">Soil Moisture Index</span>
+            <div class="card-icon-container">☀️</div>
+          </div>
+          <div class="card-value" id="val-moisture">18%</div>
+          <div class="card-meta warning-text">⚠️ Low moisture levels detected</div>
+        </div>
+
+        <div class="glass-card danger" id="card-pest">
+          <div class="card-header">
+            <span class="card-title">Pest Activity Risk</span>
+            <div class="card-icon-container">🐛</div>
+          </div>
+          <div class="card-value" id="val-pests">Critical</div>
+          <div class="card-meta danger-text">⚠️ Spodoptera outbreaks reported</div>
+        </div>
+
+        <div class="glass-card success" id="card-seeds">
+          <div class="card-header">
+            <span class="card-title">Counterfeit Threat</span>
+            <div class="card-icon-container">🌱</div>
+          </div>
+          <div class="card-value" id="val-counterfeit">Moderate</div>
+          <div class="card-meta success-text">✓ High certified batch circulation</div>
+        </div>
+      </section>
+
+      <!-- Smart Farm Advisor Section -->
+      <section id="advisor" class="glass-card advisor-card">
+        <h2 class="section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Smart Farm Advisor
+        </h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Input details about your farm environment and challenges below. AgriCotton AI will analyze soil, pest, and weather profiles to identify optimal seeds, pesticides, and germicides.</p>
+
+        <!-- Wizard Navigation -->
+        <div class="wizard-steps">
+          <div class="wizard-step active" id="step-dot-1">1</div>
+          <div class="wizard-step" id="step-dot-2">2</div>
+          <div class="wizard-step" id="step-dot-3">3</div>
+        </div>
+
+        <!-- Wizard Content Steps -->
+        <!-- Step 1: Main Environmental Crisis Selection -->
+        <div class="step-panel active" id="step-panel-1">
+          <h3>Select your primary farm challenge:</h3>
+          <div class="option-cards">
+            <div class="option-card" data-crisis="flood" onclick="selectCrisis(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <h4>Waterlogging / Flood</h4>
+            </div>
+            <div class="option-card" data-crisis="drought" onclick="selectCrisis(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <h4>Dry Soil / Drought</h4>
+            </div>
+            <div class="option-card" data-crisis="pest" onclick="selectCrisis(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              <h4>Invasive Pests</h4>
+            </div>
+            <div class="option-card" data-crisis="reseeding" onclick="selectCrisis(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <h4>Replanting Needs</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Specific Crop Symptoms/Conditions -->
+        <div class="step-panel" id="step-panel-2">
+          <h3>Provide details about conditions:</h3>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label for="advisor-details">Select specific symptom or crop phase:</label>
+            <select id="advisor-details">
+              <!-- Dynamically populated based on crisis -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="advisor-notes">Additional Observations (Optional):</label>
+            <textarea id="advisor-notes" rows="3" placeholder="Describe plant color, water levels, pest types, seed branding, etc."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 3: Complete & Request Recommendation -->
+        <div class="step-panel" id="step-panel-3">
+          <h3>Ready for AgriCotton AI Analysis</h3>
+          <p style="color: var(--text-secondary); margin-top: 1rem;">Our AI model uses remote sensing data and agricultural guides from emergency offices to structure a response package. Click below to generate recommendations.</p>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn btn-secondary" id="btn-wizard-prev" onclick="prevWizardStep()" disabled>Back</button>
+          <button class="btn btn-primary" id="btn-wizard-next" onclick="nextWizardStep()">Next</button>
+        </div>
+
+        <!-- Diagnostic Response Container -->
+        <div class="diagnostic-results" id="diagnostic-results-box">
+          <div class="result-header">
+            <h3>AI Treatment Recommendations</h3>
+            <span class="result-badge" id="result-badge-tier">Verified Protocol</span>
+          </div>
+          <p id="result-description" style="margin-bottom: 1rem; color: var(--text-primary);"></p>
+
+          <div class="treatment-row">
+            <div class="treatment-card">
+              <h5>Recommended Seeds</h5>
+              <p id="result-seeds">-</p>
+            </div>
+            <div class="treatment-card">
+              <h5>Recommended Pesticides</h5>
+              <p id="result-pesticides">-</p>
+            </div>
+          </div>
+
+          <div class="treatment-row">
+            <div class="treatment-card">
+              <h5>Recommended Germicides</h5>
+              <p id="result-germicides">-</p>
+            </div>
+            <div class="treatment-card" style="border-color: rgba(59, 130, 246, 0.3);">
+              <h5>Emergency Safe Operations</h5>
+              <p id="result-action">-</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Feature Split: Shelters and Verifier/Calculator -->
+      <div class="feature-grid">
+        <!-- Shelter Locator -->
+        <section id="shelters" class="glass-card">
+          <h2 class="section-title">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Interactive Shelter & Flood Map
+          </h2>
+          <div class="shelter-layout">
+            <div class="shelter-filters">
+              <button class="filter-chip active" data-filter="all" onclick="filterShelters('all')">All Shelters</button>
+              <button class="filter-chip" data-filter="space" onclick="filterShelters('space')">Has Capacity</button>
+              <button class="filter-chip" data-filter="vet" onclick="filterShelters('vet')">Veterinary Help</button>
+              <button class="filter-chip" data-filter="supplies" onclick="filterShelters('supplies')">Seed Reserves</button>
+            </div>
+
+            <!-- Simulated Map -->
+            <div class="shelter-map-placeholder">
+              <div class="simulated-map" id="map-canvas">
+                <!-- User Location Pin -->
+                <div class="map-pin user-loc" style="top: 50%; left: 50%;" title="Your Farm">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>
+                </div>
+                <!-- Dynamic Shelter Pins will go here -->
+              </div>
+              <div class="map-grid-overlay">Simulated Satellite Tracking Overlay</div>
+            </div>
+
+            <!-- Shelter Directory -->
+            <div class="shelter-list" id="shelters-directory">
+              <!-- Dynamically Populated -->
+            </div>
+
+            <!-- Evacuation directions panel -->
+            <div id="evacuation-directions-box" class="evacuation-directions" style="display: none; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+              <h5 style="margin-bottom: 0.5rem; font-size: 0.85rem; text-transform: uppercase; color: var(--accent);">Evacuation Route Safety</h5>
+              <div class="route-safety-badge" id="route-safety" style="display: inline-block; padding: 0.25rem 0.5rem; font-size: 0.75rem; border-radius: 4px; font-weight: 700; margin-bottom: 0.75rem;">-</div>
+              <ul class="directions-list" id="directions-steps-list" style="list-style: none; font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.4rem;">
+                <!-- Dynamically Populated -->
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Grid Content: Seed Verifier & Supply Calculator -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+          <!-- Seed Verification -->
+          <section id="verifier" class="glass-card">
+            <h2 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              National Seeds Corporation (NSC) Seal Checker
+            </h2>
+            <div class="verifier-content">
+              <p style="color: var(--text-secondary); font-size: 0.9rem;">Counterfeit cotton seeds fail under stress. Enter the 8-character certification code (e.g. NSC-9842) printed on the label to verify authenticity.</p>
+              <div style="display: flex; gap: 0.75rem;">
+                <input type="text" id="seed-code-input" class="form-control" placeholder="e.g., NSC-9842" maxlength="12">
+                <button class="btn btn-primary" id="btn-verify-seed" onclick="verifySeedCode()">Verify</button>
+              </div>
+              
+              <!-- Result Box -->
+              <div class="verification-result" id="verifier-result-box">
+                <h4 id="verifier-title">
+                  <!-- Dynamic icon and text -->
+                </h4>
+                <p id="verifier-desc"></p>
+                <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted);" id="verifier-meta"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reseeding Suitability Evaluator -->
+          <section id="reseeding-advisor" class="glass-card">
+            <h2 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Reseeding Window Advisor
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Analyze soil parameters to find the optimal replanting window after a flood or crop failure.</p>
+            <form onsubmit="evaluateReseeding(event)">
+              <div class="form-group">
+                <label for="reseed-moisture">Current Soil Moisture (%)</label>
+                <input type="number" id="reseed-moisture" class="form-control" value="65" min="0" max="100" required>
+              </div>
+              <div class="form-group">
+                <label for="reseed-temp">Air Temperature (°C)</label>
+                <input type="number" id="reseed-temp" class="form-control" value="26" min="0" max="50" required>
+              </div>
+              <div class="form-group">
+                <label for="reseed-days">Days Since Last Major Flood/Rain</label>
+                <input type="number" id="reseed-days" class="form-control" value="5" min="0" required>
+              </div>
+              <button class="btn btn-primary" style="width: 100%;" type="submit">Analyze Reseeding Window</button>
+            </form>
+
+            <!-- Suitability Results -->
+            <div id="reseed-results-box" style="display: none; margin-top: 1.25rem; border-top: 1px solid var(--border-color); padding-top: 1rem; animation: slideUp 0.3s ease;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="font-size: 0.95rem;">Suitability Score:</h4>
+                <span id="reseed-score-badge" style="padding: 0.25rem 0.6rem; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">-</span>
+              </div>
+              <p id="reseed-advice-text" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
+            </div>
+          </section>
+
+          <!-- Resources & Emergency Supply Calculator -->
+          <section id="calculator" class="glass-card">
+            <h2 class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="16"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="12" x2="16" y2="18"/><line x1="8" y1="12" x2="12" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+              Emergency Supply Calculator
+            </h2>
+            <form onsubmit="calculateSupplies(event)">
+              <div class="form-group">
+                <label for="calc-acres">Cotton Field Size (Acres)</label>
+                <input type="number" id="calc-acres" class="form-control" value="10" min="1" step="0.5" required>
+              </div>
+              <div class="form-group">
+                <label for="calc-livestock">Livestock (Cattle/Sheep/Goats count)</label>
+                <input type="number" id="calc-livestock" class="form-control" value="4" min="0" required>
+              </div>
+              <button class="btn btn-primary" style="width: 100%;" type="submit">Calculate Requirements</button>
+            </form>
+
+            <div class="calculator-results" id="calc-results-container">
+              <div class="calc-result-card">
+                <h5>Sandbags</h5>
+                <div class="calc-value" id="calc-sandbags">150</div>
+                <div class="calc-unit">For flood perimeter</div>
+              </div>
+              <div class="calc-result-card">
+                <h5>Clean Water</h5>
+                <div class="calc-value" id="calc-water">230</div>
+                <div class="calc-unit">Liters / day</div>
+              </div>
+              <div class="calc-result-card">
+                <h5>Seed Backup</h5>
+                <div class="calc-value" id="calc-seed-bags">5</div>
+                <div class="calc-unit">Packets (Bt Cotton)</div>
+              </div>
+              <div class="calc-result-card">
+                <h5>Livestock Feed</h5>
+                <div class="calc-value" id="calc-feed">40</div>
+                <div class="calc-unit">kg / day reserve</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Crowdsourced Community Field Reports -->
+      <section id="community-reports" class="glass-card" style="margin-top: 2rem;">
+        <h2 class="section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Crowdsourced Community Incident Reports
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Help neighboring cotton farms. Report active hazards, flood blockages, pest sightings, or suspected counterfeit seeds in your region.</p>
+        
+        <div class="feature-grid" style="grid-template-columns: 1fr 1.5fr;">
+          <!-- Log Report Form -->
+          <form onsubmit="submitIncidentReport(event)" style="background: rgba(9, 13, 22, 0.4); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--accent);">Log New Incident</h3>
+            <div class="form-group">
+              <label for="incident-type">Incident Type</label>
+              <select id="incident-type">
+                <option value="Flood Blockage">Waterlogging / Blocked Road</option>
+                <option value="Pest Outbreak">Bollworm / Sucking Pest Outbreak</option>
+                <option value="Counterfeit Seed Alert">Suspected Fake Seed Dealer</option>
+                <option value="Drought Crisis">Severe Dry Soil Sighting</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="incident-zone">Farm Zone / Sector</label>
+              <select id="incident-zone">
+                <option value="Zone 3 - Southern Basin">Zone 3 - Southern Basin</option>
+                <option value="Zone 4 - East Delta">Zone 4 - East Delta</option>
+                <option value="Zone 2 - North Ridge">Zone 2 - North Ridge</option>
+                <option value="Zone 1 - West Plains">Zone 1 - West Plains</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="incident-desc">Incident Details</label>
+              <textarea id="incident-desc" rows="3" placeholder="Describe the water depth, specific pest activity, or seed label warning..." required></textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" type="submit">Submit Report</button>
+          </form>
+
+          <!-- Community Live Feed -->
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <h3 style="font-size: 1rem; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center;">
+              <span>Community Live Incident Feed</span>
+              <span id="reports-count-badge" style="font-size: 0.75rem; background: var(--primary-glow); color: var(--primary); padding: 0.1rem 0.5rem; border-radius: 20px;">3 Active Reports</span>
+            </h3>
+            
+            <div id="incidents-feed-list" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 310px; overflow-y: auto; padding-right: 0.25rem;">
+              <!-- Dynamically Populated -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Javascript Core Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
